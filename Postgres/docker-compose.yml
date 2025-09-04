@@ -1,0 +1,29 @@
+version: '3.7'
+services:
+    postgres:
+        image: postgres:17.5
+        restart: always
+        environment: 
+          # logg på dabase (ikke fyll ut), u/pw postgres/postgres merk endring av port
+          - POSTGRES_USER=LearnikenUser
+          - POSTGRES_PASSWORD=LearnikenUserPassword25!
+        logging:
+          options:
+            max-size: 10m
+            max-file: "3"
+        ports:
+          - '5438:5432'
+        volumes:
+          - postgres-learnikendata:/container/pathdata:/var/lib/postgresql/data
+          # copy the sql script to create tables
+          - ./init/create_tables.sql:/docker-entrypoint-initdb.d/create_tables.sql
+          # copy the sql script to fill tables
+          - ./init/fill_tables.sql:/docker-entrypoint-initdb.d/fill_tables.sql
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready"]
+          interval: 1s
+          timeout: 5s
+          retries: 10
+
+volumes:
+  postgres-learnikendata:

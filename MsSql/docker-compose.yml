@@ -1,0 +1,51 @@
+name: example-mssql
+
+services:
+  sqlserver:
+    container_name: sqlserver
+    image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
+    # Only when docker is running as "root".
+    cap_add: ['SYS_PTRACE']
+    env_file:
+      - .env.mssql.development
+    ports:
+      - "1433:1433"
+    #networks:
+    #  - mssql-net
+    volumes:
+      - data:/var/opt/mssql:rw
+    
+    restart: no
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -C -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" -b -o /dev/null
+      interval: 1s
+      timeout: 45s
+      retries: 45
+      start_period: 3s
+
+  sqlserver.configurator:
+    image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
+    env_file:
+      - .env.mssql.development
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    command: >
+      bash -c '
+      /opt/mssql-tools18/bin/sqlcmd -S sqlserver -C -U sa -P "$$MSSQL_SA_PASSWORD" -d master -i docker-entrypoint-initdb.d/init.sql;
+      echo "All done!";
+      '
+
+volumes:
+  data:
+
+#networks:
+#  mssql-net:
+#    driver: bridge
+    # prevent issues with macos/x
+#    enable_ipv6: false
+
+
+#/opt/mssql-tools18/bin/sqlcmd -S localhost -C -U sa -P "AStrongValidPassword10!" -Q "SELECT 1" -b

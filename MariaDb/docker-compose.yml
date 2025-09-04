@@ -1,0 +1,19 @@
+version: '3.9'
+
+services:
+  mariadb:
+    image: mariadb:10.7
+    ports:
+      - 3306:3306
+    environment:
+      - MYSQL_DATABASE=learniken
+      # login med "root"
+      - MYSQL_ROOT_PASSWORD=LearnikenUserPassword25!      
+      - MYSQL_USER=LearnikenUser
+      - MYSQL_PASSWORD=LearnikenUserPassword25!
+    volumes:
+      - mariadb_learniken:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d
+
+volumes:
+  mariadb_learniken:

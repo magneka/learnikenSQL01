@@ -1,0 +1,26 @@
+services: 
+    db:
+        image: mysql        
+        restart: always
+        #jdbc:mysql://localhost:3306/mysqldb?allowPublicKeyRetrieval=true&useSSL=false
+        environment:         
+            MYSQL_ROOT_PASSWORD: AStrongValidPassword10!
+            MYSQL_DATABASE: mysqldb
+            MYSQL_USER: user
+            MYSQL_PASSWORD: AStrongValidPassword10!
+        ports:
+          - 3306:3306
+        volumes: 
+            - mysql_database:/var/lib/mysql
+            # Merk at scriptene i denne mappen kjøres kun første gang databasen startes
+            # og ikke ved hver oppstart.
+            - ./init:/docker-entrypoint-initdb.d
+                        
+#    adminer:
+#        image: adminer
+#        restart: always
+#        ports: 
+#            - 8081:8080
+
+volumes:
+  mysql_database:
